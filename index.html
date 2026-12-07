@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Image Tools Pro — rasm tahrirlash, QR kod, format o'zgartirish, stiker yaratish va matn tekshirish vositalari" />
+  <title>Image Tools Pro — Professional Rasm Vositalari</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- QR Code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loader-container">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-core"></div>
+      </div>
+      <p class="loader-text">Yuklanmoqda...</p>
+      <div class="loader-progress">
+        <div class="loader-progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="14" height="14" rx="3" fill="url(#g1)"/>
+            <rect x="22" y="4" width="14" height="14" rx="3" fill="url(#g2)"/>
+            <rect x="4" y="22" width="14" height="14" rx="3" fill="url(#g2)"/>
+            <rect x="22" y="22" width="14" height="14" rx="3" fill="url(#g1)"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#06b6d4"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">Image Tools</span>
+          <span class="logo-sub">PRO</span>
+        </div>
+      </div>
+      <button class="sidebar-close" id="sidebar-close" aria-label="Yopish">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Bosh sahifa</span>
+      </button>
+      <button class="nav-item" data-section="editor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Rasm Tahrirlash</span>
+      </button>
+      <button class="nav-item" data-section="resize">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <span>O'lcham O'zgartirish</span>
+      </button>
+      <button class="nav-item" data-section="convert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Format O'zgartirish</span>
+      </button>
+      <button class="nav-item" data-section="qr">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg>
+        <span>QR Kod</span>
+      </button>
+      <button class="nav-item" data-section="sticker">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Stiker Yaratish</span>
+      </button>
+      <button class="nav-item" data-section="text">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        <span>Matn Tekshirish</span>
+      </button>
+      <button class="nav-item" data-section="filters">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Filtrlar</span>
+      </button>
+      <button class="nav-item" data-section="crop">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg>
+        <span>Kesish (Crop)</span>
+      </button>
+      <button class="nav-item" data-section="compress">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Siqish (Compress)</span>
+      </button>
+      <button class="nav-item" data-section="watermark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Suv belgisi</span>
+      </button>
+      <button class="nav-item" data-section="borders">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        <span>Ramka / Chegara</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle">
+        <button id="theme-btn" class="theme-btn" aria-label="Mavzu">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+      <p class="version">v1.0.0 • 2026</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Menyu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="page-title">Bosh sahifa</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="fullscreen-btn" title="To'liq ekran">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sections -->
+    <main class="content">
+      <!-- HOME -->
+      <section id="section-home" class="section active">
+        <div class="hero">
+          <div class="hero-badge">Professional Rasm Vositalari</div>
+          <h2 class="hero-title">Rasmlaringizni <span class="gradient-text">Professional</span> darajada tahrirlang</h2>
+          <p class="hero-desc">Canva kabi kuchli, lekin to'liq brauzerda ishlaydigan vositalar to'plami. QR kod, o'lcham o'zgartirish, format konvertatsiya, stiker va filtrlar — hammasi bir joyda.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-goto="editor">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Boshlash
+            </button>
+            <button class="btn btn-secondary" data-goto="qr">QR Kod yaratish</button>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card" data-goto="editor">
+            <div class="feature-icon editor-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </div>
+            <h3>Rasm Tahrirlash</h3>
+            <p>Kesish, aylantirish, o'zgartirish, matn qo'shish va professional tahrirlash</p>
+          </div>
+          <div class="feature-card" data-goto="resize">
+            <div class="feature-icon resize-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </div>
+            <h3>O'lcham O'zgartirish</h3>
+            <p>Aniq piksel yoki foiz bo'yicha o'lcham o'zgartirish, sifatni saqlab</p>
+          </div>
+          <div class="feature-card" data-goto="convert">
+            <div class="feature-icon convert-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>Format O'zgartirish</h3>
+            <p>PNG, JPG, WebP, PDF va boshqa formatlarga tezkor konvertatsiya</p>
+          </div>
+          <div class="feature-card" data-goto="qr">
+            <div class="feature-icon qr-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <h3>QR Kod Generator</h3>
+            <p>Matn, URL, telefon raqami yoki WiFi uchun chiroyli QR kodlar</p>
+          </div>
+          <div class="feature-card" data-goto="sticker">
+            <div class="feature-icon sticker-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Stiker Yaratish</h3>
+            <p>Rasm ustiga matn, shakllar va effektlar qo'shib stiker yasang</p>
+          </div>
+          <div class="feature-card" data-goto="text">
+            <div class="feature-icon text-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            </div>
+            <h3>Matn Tekshirish</h3>
+            <p>Imlo xatolarini topish va avtomatik to'g'rilash imkoniyati</p>
+          </div>
+          <div class="feature-card" data-goto="crop">
+            <div class="feature-icon" style="background:linear-gradient(135deg,#f97316,#ef4444)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg>
+            </div>
+            <h3>Kesish (Crop)</h3>
+            <p>Rasmni kerakli qismiga kesib oling — aniq foiz yoki piksel</p>
+          </div>
+          <div class="feature-card" data-goto="compress">
+            <div class="feature-icon" style="background:linear-gradient(135deg,#14b8a6,#0ea5e9)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>Siqish (Compress)</h3>
+            <p>Rasm hajmini kamaytiring, sifatni nazorat qiling</p>
+          </div>
+          <div class="feature-card" data-goto="watermark">
+            <div class="feature-icon" style="background:linear-gradient(135deg,#e11d48,#be185d)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Suv belgisi</h3>
+            <p>Rasmga matn yoki logo suv belgisi qo‘ying</p>
+          </div>
+          <div class="feature-card" data-goto="borders">
+            <div class="feature-icon" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            </div>
+            <h3>Ramka / Chegara</h3>
+            <p>Rasmga chiroyli rangli chegara va yumaloq burchak qo‘shing</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR -->
+      <section id="section-editor" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Yuklash</h4>
+              <label class="upload-zone" id="editor-upload-zone">
+                <input type="file" id="editor-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+                <small>PNG, JPG, WebP, GIF</small>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Asosiy</h4>
+              <div class="tool-btns">
+                <button class="tool-btn" id="rotate-left" title="Chapga aylantirish">↺</button>
+                <button class="tool-btn" id="rotate-right" title="O'ngga aylantirish">↻</button>
+                <button class="tool-btn" id="flip-h" title="Gorizontal"</button>
+                <button class="tool-btn" id="flip-v" title="Vertikal">↕</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <h4>Yorug'lik & Kontrast</h4>
+              <label class="slider-label">Yorug'lik <span id="brightness-val">100%</span></label>
+              <input type="range" id="brightness" min="0" max="200" value="100" class="slider" />
+              <label class="slider-label">Kontrast <span id="contrast-val">100%</span></label>
+              <input type="range" id="contrast" min="0" max="200" value="100" class="slider" />
+              <label class="slider-label">To'yinganlik <span id="saturate-val">100%</span></label>
+              <input type="range" id="saturate" min="0" max="200" value="100" class="slider" />
+            </div>
+            <div class="tool-group">
+              <h4>Matn qo'shish</h4>
+              <input type="text" id="editor-text" placeholder="Matn yozing..." class="input" />
+              <div class="row-inputs">
+                <input type="color" id="text-color" value="#ffffff" class="color-input" />
+                <input type="number" id="text-size" value="32" min="12" max="120" class="input small" />
+              </div>
+              <button class="btn btn-sm btn-primary" id="add-text-btn">Matn qo'shish</button>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="editor-download">Yuklab olish</button>
+              <button class="btn btn-secondary full" id="editor-reset">Qayta tiklash</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="editor-canvas-wrap">
+              <canvas id="editor-canvas"></canvas>
+              <div class="canvas-placeholder" id="editor-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <p>Rasm yuklang yoki bu yerga tashlang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESIZE -->
+      <section id="section-resize" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone" id="resize-upload-zone">
+                <input type="file" id="resize-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Hozirgi o'lcham</h4>
+              <p class="info-text" id="original-size">— × — px</p>
+            </div>
+            <div class="tool-group">
+              <h4>Yangi o'lcham</h4>
+              <div class="row-inputs">
+                <div class="input-group">
+                  <label>Kenglik</label>
+                  <input type="number" id="resize-width" class="input" placeholder="px" />
+                </div>
+                <div class="input-group">
+                  <label>Balandlik</label>
+                  <input type="number" id="resize-height" class="input" placeholder="px" />
+                </div>
+              </div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="keep-ratio" />
+                <span>Nisbatni saqlash (ixtiyoriy)</span>
+              </label>
+              <p class="hint-text">Checkbox o‘chiq bo‘lsa — kenglik va balandlik mustaqil (masalan 100×100)</p>
+            </div>
+            <div class="tool-group">
+              <h4>Tezkor o'lchamlar</h4>
+              <div class="preset-btns">
+                <button class="preset-btn" data-w="1920" data-h="1080">1920×1080</button>
+                <button class="preset-btn" data-w="1280" data-h="720">1280×720</button>
+                <button class="preset-btn" data-w="1080" data-h="1080">1080×1080</button>
+                <button class="preset-btn" data-w="1080" data-h="1920">1080×1920</button>
+                <button class="preset-btn" data-w="800" data-h="600">800×600</button>
+                <button class="preset-btn" data-w="500" data-h="500">500×500</button>
+                <button class="preset-btn" data-w="100" data-h="100">100×100</button>
+                <button class="preset-btn" data-w="256" data-h="256">256×256</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <h4>Yuklash formati</h4>
+              <div class="format-grid">
+                <button class="format-btn resize-fmt active" data-format="image/png">PNG</button>
+                <button class="format-btn resize-fmt" data-format="image/jpeg">JPG</button>
+                <button class="format-btn resize-fmt" data-format="image/webp">WebP</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="resize-apply">Qo'llash</button>
+              <button class="btn btn-secondary full" id="resize-download">Yuklab olish</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="resize-canvas-wrap">
+              <canvas id="resize-canvas"></canvas>
+              <div class="canvas-placeholder" id="resize-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <p>Rasm yuklang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONVERT -->
+      <section id="section-convert" class="section">
+        <div class="tool-layout single">
+          <div class="convert-panel">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone large" id="convert-upload-zone">
+                <input type="file" id="convert-file" accept="image/*" hidden />
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasmni tanlang yoki tashlang</span>
+                <small>PNG, JPG, WebP, GIF, BMP</small>
+              </label>
+            </div>
+            <div class="convert-preview" id="convert-preview" style="display:none;">
+              <img id="convert-img" alt="Preview" />
+              <p id="convert-info"></p>
+            </div>
+            <div class="tool-group">
+              <h4>Yangi format</h4>
+              <div class="format-grid">
+                <button class="format-btn active" data-format="image/png">PNG</button>
+                <button class="format-btn" data-format="image/jpeg">JPG</button>
+                <button class="format-btn" data-format="image/webp">WebP</button>
+                <button class="format-btn" data-format="pdf">PDF</button>
+              </div>
+            </div>
+            <div class="tool-group" id="quality-group">
+              <label class="slider-label">Sifat <span id="quality-val">92%</span></label>
+              <input type="range" id="quality" min="10" max="100" value="92" class="slider" />
+            </div>
+            <button class="btn btn-primary full" id="convert-download" disabled>Konvertatsiya qilib yuklash</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QR CODE -->
+      <section id="section-qr" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>QR turi</h4>
+              <select id="qr-type" class="input">
+                <option value="text">Matn / URL</option>
+                <option value="wifi">WiFi</option>
+                <option value="phone">Telefon</option>
+                <option value="email">Email</option>
+              </select>
+            </div>
+            <div class="tool-group" id="qr-text-group">
+              <h4>Matn yoki URL</h4>
+              <textarea id="qr-text" class="input textarea" rows="4" placeholder="https://example.com yoki matn..."></textarea>
+            </div>
+            <div class="tool-group hidden" id="qr-wifi-group">
+              <h4>WiFi ma'lumotlari</h4>
+              <input type="text" id="wifi-ssid" class="input" placeholder="Tarmoq nomi (SSID)" />
+              <input type="password" id="wifi-pass" class="input" placeholder="Parol" />
+              <select id="wifi-enc" class="input">
+                <option value="WPA">WPA/WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Parolsiz</option>
+              </select>
+            </div>
+            <div class="tool-group hidden" id="qr-phone-group">
+              <h4>Telefon raqami</h4>
+              <input type="tel" id="qr-phone" class="input" placeholder="+998 90 123 45 67" />
+            </div>
+            <div class="tool-group hidden" id="qr-email-group">
+              <h4>Email</h4>
+              <input type="email" id="qr-email" class="input" placeholder="email@example.com" />
+              <input type="text" id="qr-email-subject" class="input" placeholder="Mavzu (ixtiyoriy)" />
+            </div>
+            <div class="tool-group">
+              <h4>Dizayn</h4>
+              <label class="slider-label">O'lcham <span id="qr-size-val">256px</span></label>
+              <input type="range" id="qr-size" min="128" max="512" value="256" step="16" class="slider" />
+              <div class="row-inputs">
+                <div class="input-group">
+                  <label>Rang</label>
+                  <input type="color" id="qr-color" value="#000000" class="color-input" />
+                </div>
+                <div class="input-group">
+                  <label>Fon</label>
+                  <input type="color" id="qr-bg" value="#ffffff" class="color-input" />
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary full" id="qr-generate">QR Kod yaratish</button>
+            <button class="btn btn-secondary full" id="qr-download" disabled>PNG yuklab olish</button>
+          </div>
+          <div class="canvas-area">
+            <div class="qr-preview-box" id="qr-preview">
+              <div class="qr-placeholder">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg>
+                <p>QR kod bu yerda paydo bo'ladi</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STICKER -->
+      <section id="section-sticker" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Fon rasm</h4>
+              <label class="upload-zone" id="sticker-upload-zone">
+                <input type="file" id="sticker-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Shakllar</h4>
+              <div class="shape-btns">
+                <button class="shape-btn" data-shape="rect" title="To'rtburchak">▭</button>
+                <button class="shape-btn" data-shape="circle" title="Doira">○</button>
+                <button class="shape-btn" data-shape="triangle" title="Uchburchak">△</button>
+                <button class="shape-btn" data-shape="star" title="Yulduz">★</button>
+              </div>
+              <div class="row-inputs">
+                <input type="color" id="shape-color" value="#6366f1" class="color-input" />
+                <input type="range" id="shape-size" min="20" max="200" value="80" class="slider" />
+              </div>
+            </div>
+            <div class="tool-group">
+              <h4>Matn stiker</h4>
+              <input type="text" id="sticker-text" class="input" placeholder="Stiker matni..." />
+              <div class="row-inputs">
+                <input type="color" id="sticker-text-color" value="#ffffff" class="color-input" />
+                <input type="number" id="sticker-text-size" value="36" min="16" max="96" class="input small" />
+              </div>
+              <button class="btn btn-sm btn-primary" id="add-sticker-text">Matn qo'shish</button>
+            </div>
+            <div class="tool-group">
+              <h4>Effektlar</h4>
+              <label class="checkbox-label">
+                <input type="checkbox" id="sticker-border" />
+                <span>Oq chegara (stiker uslubi)</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="sticker-shadow" checked />
+                <span>Soya</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="sticker-download">Stikerni yuklash</button>
+              <button class="btn btn-secondary full" id="sticker-clear">Tozalash</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="sticker-canvas-wrap">
+              <canvas id="sticker-canvas"></canvas>
+              <div class="canvas-placeholder" id="sticker-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <p>Fon rasm yuklang yoki shakl qo'shing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEXT CHECKER -->
+      <section id="section-text" class="section">
+        <div class="text-tool">
+          <div class="text-panel">
+            <h3>Matn tekshirish va to'g'rilash</h3>
+            <p class="desc">Matningizni yozing yoki joylashtiring. Tizim asosiy imlo xatolarini aniqlaydi va takliflar beradi.</p>
+            <textarea id="text-input" class="input textarea large" rows="10" placeholder="Bu yerga matn yozing yoki joylashtiring..."></textarea>
+            <div class="text-actions">
+              <button class="btn btn-primary" id="check-text">Tekshirish</button>
+              <button class="btn btn-secondary" id="clear-text">Tozalash</button>
+              <button class="btn btn-secondary" id="copy-text">Nusxa olish</button>
+            </div>
+          </div>
+          <div class="text-results" id="text-results">
+            <div class="results-placeholder">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+              <p>Tekshirish natijalari bu yerda ko'rinadi</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTERS -->
+      <section id="section-filters" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone" id="filter-upload-zone">
+                <input type="file" id="filter-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Filtrlar</h4>
+              <div class="filter-grid">
+                <button class="filter-btn active" data-filter="none">Asl</button>
+                <button class="filter-btn" data-filter="grayscale">Oq-qora</button>
+                <button class="filter-btn" data-filter="sepia">Sepia</button>
+                <button class="filter-btn" data-filter="invert">Invert</button>
+                <button class="filter-btn" data-filter="blur">Blur</button>
+                <button class="filter-btn" data-filter="brightness">Yorqin</button>
+                <button class="filter-btn" data-filter="contrast">Kontrast</button>
+                <button class="filter-btn" data-filter="saturate">To'yingan</button>
+                <button class="filter-btn" data-filter="hue">Hue</button>
+                <button class="filter-btn" data-filter="vintage">Vintage</button>
+                <button class="filter-btn" data-filter="cool">Sovuq</button>
+                <button class="filter-btn" data-filter="warm">Issiq</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="filter-download">Yuklab olish</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="filter-canvas-wrap">
+              <canvas id="filter-canvas"></canvas>
+              <div class="canvas-placeholder" id="filter-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <p>Rasm yuklang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CROP -->
+      <section id="section-crop" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone" id="crop-upload-zone">
+                <input type="file" id="crop-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Kesish foizi (%)</h4>
+              <label class="slider-label">Chapdan <span id="crop-left-val">0%</span></label>
+              <input type="range" id="crop-left" min="0" max="40" value="0" class="slider" />
+              <label class="slider-label">O‘ngdan <span id="crop-right-val">0%</span></label>
+              <input type="range" id="crop-right" min="0" max="40" value="0" class="slider" />
+              <label class="slider-label">Yuqoridan <span id="crop-top-val">0%</span></label>
+              <input type="range" id="crop-top" min="0" max="40" value="0" class="slider" />
+              <label class="slider-label">Pastdan <span id="crop-bottom-val">0%</span></label>
+              <input type="range" id="crop-bottom" min="0" max="40" value="0" class="slider" />
+            </div>
+            <div class="tool-group">
+              <h4>Tezkor</h4>
+              <div class="preset-btns">
+                <button class="preset-btn" id="crop-center">Markaz 80%</button>
+                <button class="preset-btn" id="crop-square">Kvadrat</button>
+                <button class="preset-btn" id="crop-reset">Tozalash</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="crop-apply">Kesish</button>
+              <button class="btn btn-secondary full" id="crop-download">Yuklab olish</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="crop-canvas-wrap">
+              <canvas id="crop-canvas"></canvas>
+              <div class="canvas-placeholder" id="crop-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 2v14a2 2 0 002 2h14"/><path d="M18 22V8a2 2 0 00-2-2H2"/></svg>
+                <p>Rasm yuklang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPRESS -->
+      <section id="section-compress" class="section">
+        <div class="tool-layout single">
+          <div class="convert-panel">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone large" id="compress-upload-zone">
+                <input type="file" id="compress-file" accept="image/*" hidden />
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasmni tanlang</span>
+              </label>
+            </div>
+            <div class="convert-preview" id="compress-preview" style="display:none;">
+              <img id="compress-img" alt="Preview" />
+              <p id="compress-info"></p>
+            </div>
+            <div class="tool-group">
+              <label class="slider-label">Sifat <span id="compress-quality-val">70%</span></label>
+              <input type="range" id="compress-quality" min="10" max="95" value="70" class="slider" />
+              <label class="slider-label">Maks. kenglik (px) <span id="compress-maxw-val">1920</span></label>
+              <input type="range" id="compress-maxw" min="400" max="4000" value="1920" step="100" class="slider" />
+            </div>
+            <div class="tool-group">
+              <h4>Format</h4>
+              <div class="format-grid">
+                <button class="format-btn compress-fmt active" data-format="image/jpeg">JPG</button>
+                <button class="format-btn compress-fmt" data-format="image/webp">WebP</button>
+                <button class="format-btn compress-fmt" data-format="image/png">PNG</button>
+              </div>
+            </div>
+            <p class="info-text" id="compress-result" style="display:none;"></p>
+            <button class="btn btn-primary full" id="compress-download" disabled>Siqib yuklash</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WATERMARK -->
+      <section id="section-watermark" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone" id="wm-upload-zone">
+                <input type="file" id="wm-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Suv belgisi matni</h4>
+              <input type="text" id="wm-text" class="input" placeholder="© Sizning nomingiz" value="© Image Tools Pro" />
+              <div class="row-inputs">
+                <input type="color" id="wm-color" value="#ffffff" class="color-input" />
+                <input type="number" id="wm-size" value="28" min="12" max="120" class="input small" />
+              </div>
+              <label class="slider-label">Shaffoflik <span id="wm-opacity-val">40%</span></label>
+              <input type="range" id="wm-opacity" min="10" max="100" value="40" class="slider" />
+            </div>
+            <div class="tool-group">
+              <h4>Joylashuv</h4>
+              <div class="preset-btns">
+                <button class="preset-btn wm-pos active" data-pos="br">Past o‘ng</button>
+                <button class="preset-btn wm-pos" data-pos="bl">Past chap</button>
+                <button class="preset-btn wm-pos" data-pos="tr">Yuqori o‘ng</button>
+                <button class="preset-btn wm-pos" data-pos="tl">Yuqori chap</button>
+                <button class="preset-btn wm-pos" data-pos="center">Markaz</button>
+                <button class="preset-btn wm-pos" data-pos="tile">Takrorlash</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="wm-apply">Qo‘llash</button>
+              <button class="btn btn-secondary full" id="wm-download">Yuklab olish</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="wm-canvas-wrap">
+              <canvas id="wm-canvas"></canvas>
+              <div class="canvas-placeholder" id="wm-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <p>Rasm yuklang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BORDERS -->
+      <section id="section-borders" class="section">
+        <div class="tool-layout">
+          <div class="tool-sidebar">
+            <div class="tool-group">
+              <h4>Rasm yuklash</h4>
+              <label class="upload-zone" id="border-upload-zone">
+                <input type="file" id="border-file" accept="image/*" hidden />
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Rasm yuklash</span>
+              </label>
+            </div>
+            <div class="tool-group">
+              <h4>Chegara</h4>
+              <label class="slider-label">Qalinlik <span id="border-width-val">20px</span></label>
+              <input type="range" id="border-width" min="0" max="80" value="20" class="slider" />
+              <div class="row-inputs">
+                <div class="input-group">
+                  <label>Rang</label>
+                  <input type="color" id="border-color" value="#ffffff" class="color-input" />
+                </div>
+              </div>
+              <label class="slider-label">Burchak radiusi <span id="border-radius-val">0px</span></label>
+              <input type="range" id="border-radius" min="0" max="100" value="0" class="slider" />
+            </div>
+            <div class="tool-group">
+              <h4>Tezkor stillar</h4>
+              <div class="preset-btns">
+                <button class="preset-btn border-style" data-w="12" data-c="#ffffff" data-r="0">Oq</button>
+                <button class="preset-btn border-style" data-w="16" data-c="#000000" data-r="0">Qora</button>
+                <button class="preset-btn border-style" data-w="20" data-c="#6366f1" data-r="8">Indigo</button>
+                <button class="preset-btn border-style" data-w="24" data-c="#f59e0b" data-r="16">Oltin</button>
+                <button class="preset-btn border-style" data-w="30" data-c="#ffffff" data-r="50">Yumaloq</button>
+              </div>
+            </div>
+            <div class="tool-group">
+              <button class="btn btn-primary full" id="border-apply">Qo‘llash</button>
+              <button class="btn btn-secondary full" id="border-download">Yuklab olish</button>
+            </div>
+          </div>
+          <div class="canvas-area">
+            <div class="canvas-container" id="border-canvas-wrap">
+              <canvas id="border-canvas"></canvas>
+              <div class="canvas-placeholder" id="border-placeholder">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                <p>Rasm yuklang</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
